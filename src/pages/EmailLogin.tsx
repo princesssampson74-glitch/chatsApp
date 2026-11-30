@@ -37,17 +37,6 @@ export const EmailLogin: React.FC = () => {
     }
   };
 
-  const handleGoogleLogin = async () => {
-    setError('');
-    setLoading(true);
-    try {
-      await authService.signInWithGoogle();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google sign-in failed');
-      setLoading(false);
-    }
-  };
-
   const handleForgotPassword = async () => {
     if (!isValidEmail(email)) {
       setError(t.auth.emailLabel);
@@ -116,13 +105,6 @@ export const EmailLogin: React.FC = () => {
             {t.auth.loginBtn}
           </Button>
         </form>
-
-        <div className="mt-4">
-          <button type="button" onClick={() => void handleGoogleLogin()} disabled={loading} className="flex min-h-11 w-full items-center justify-center gap-3 rounded-lg border border-[#6C7B6B]/35 bg-white px-4 text-sm font-semibold text-[#1E1B17] hover:bg-black/5 disabled:opacity-60 dark:border-white/15 dark:bg-[#202C33] dark:text-[#F7F0E7]">
-            <span aria-hidden="true" className="text-base font-bold">G</span>
-            Continue with Google
-          </button>
-        </div>
 
         <p className="mt-6 text-center text-sm text-[#3C4A3D] dark:text-[#8696A0]">
           {t.auth.noAccount}{' '}
