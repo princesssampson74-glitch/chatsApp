@@ -17,6 +17,7 @@ export const Register: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
   const strength = getPasswordStrength(password);
@@ -47,11 +48,26 @@ export const Register: React.FC = () => {
 
     setLoading(true);
     try {
-      await authService.registerWithEmail(fullName.trim(), email, password);
-      navigate('/profile/setup', { replace: true });
+      const result = await authService.registerWithEmail(fullName.trim(), email, password);
+      if (result.token) {
+        navigate('/profile/setup', { replace: true });
+      } else {
+        setSuccess('Account created. Please check your email to confirm your address, then sign in.');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');
     } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSignup = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      await authService.signInWithGoogle();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google sign-in failed');
       setLoading(false);
     }
   };
@@ -141,6 +157,8 @@ export const Register: React.FC = () => {
             <span>{t.auth.termsAccept}</span>
           </label>
 
+          {success && <p role="status" className="text-xs font-medium text-[#006D2F]">{success}</p>}
+
           {error && (
             <p role="alert" className="text-xs font-medium text-[#BA1A1A] dark:text-red-400">
               {error}
@@ -151,6 +169,13 @@ export const Register: React.FC = () => {
             {t.auth.signUpBtn}
           </Button>
         </form>
+
+        <div className="mt-4">
+          <button type="button" onClick={() => void handleGoogleSignup()} disabled={loading} className="flex min-h-11 w-full items-center justify-center gap-3 rounded-lg border border-[#6C7B6B]/35 bg-white px-4 text-sm font-semibold text-[#1E1B17] hover:bg-black/5 disabled:opacity-60 dark:border-white/15 dark:bg-[#202C33] dark:text-[#F7F0E7]">
+            <span aria-hidden="true" className="text-base font-bold">G</span>
+            Sign up with Google
+          </button>
+        </div>
 
         <p className="mt-6 text-center text-sm text-[#3C4A3D] dark:text-[#8696A0]">
           {t.auth.haveAccount}{' '}
