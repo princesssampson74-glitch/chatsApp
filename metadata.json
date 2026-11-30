@@ -1,0 +1,11 @@
+{
+  "name": "Remix Verdant Messenger",
+  "description": "WhatsApp-inspired real-time 1-to-1 and group messaging PWA with English LTR and Urdu RTL support, voice notes, media sharing, and dark/light themes.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

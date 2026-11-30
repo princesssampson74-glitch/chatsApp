@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: #006D2F;
+  --color-primary-container: #25D366;
+  --color-secondary: #1C695F;
+  --color-on-secondary: #FFFFFF;
+  --color-surface: #FFF8F1;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-on-surface: #1E1B17;
+  --color-on-surface-variant: #3C4A3D;
+  --color-outline: #6C7B6B;
+  --color-error: #BA1A1A;
+  --color-appbar: #075E54;
+  --color-wallpaper: #ECE5DD;
+  --color-bubble-out: #DCF8C6;
+  --color-bubble-in: #FFFFFF;
+  --color-tick-read: #34B7F1;
+  --color-tick-muted: #8696A0;
+  --color-dark-bg: #0B141A;
+  --color-dark-surface: #202C33;
+  --color-dark-bubble-out: #005C4B;
+  --color-dark-appbar: #1F2C34;
+
+  --font-display: "Plus Jakarta Sans", "DM Sans", sans-serif;
+  --font-sans: "DM Sans", "Plus Jakarta Sans", sans-serif;
+  --font-urdu: "Noto Nastaliq Urdu", "Noto Sans Arabic", sans-serif;
+  --font-arabic: "Noto Sans Arabic", "DM Sans", sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html[dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+
+  html[dir="rtl"] .urdu-prose {
+    font-family: var(--font-urdu);
+    line-height: 2.1;
+  }
+}
+
+.chat-wallpaper {
+  background-color: #ECE5DD;
+  background-image: radial-gradient(rgba(7, 94, 84, 0.06) 1px, transparent 1px),
+    radial-gradient(rgba(0, 109, 47, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+.dark .chat-wallpaper {
+  background-color: #0B141A;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    radial-gradient(rgba(37, 211, 102, 0.025) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+.chat-wallpaper-cream {
+  background-color: #FFF8F1;
+  background-image: radial-gradient(rgba(180, 83, 9, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark .chat-wallpaper-cream {
+  background-color: #121B22;
+}
+
+.chat-wallpaper-mint {
+  background-color: #E7F5ED;
+  background-image: radial-gradient(rgba(0, 109, 47, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark .chat-wallpaper-mint {
+  background-color: #0C1F17;
+}
+
+.chat-wallpaper-midnight {
+  background-color: #102027;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
