@@ -129,7 +129,7 @@ export const authService = {
     const result: AuthResult = {
       token: data.session.access_token,
       userId: data.user.id,
-      profile: (profileRow as unknown as Profile | null) ?? fallbackProfile,
+      profile: fallbackProfile,
       isNewUser: !profileRow,
     };
     useAuthStore.getState().setAuth({ ...result, authMode: 'supabase' });
@@ -167,12 +167,8 @@ export const authService = {
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
-    const { data: profileRow, error: profileError } = await supabase
-      .from('profiles')
-      .upsert({ id: data.user.id, email: cleanEmail, full_name: fullName.trim() } as never)
-      .select()
-      .maybeSingle();
-    if (profileError) throw new Error(profileError.message);
+    // The database auth.users trigger creates the matching profile row.
+    // Do not write to profiles from an unconfirmed (session-less) signup request.
 
     const result: AuthResult = {
       token: data.session?.access_token ?? '',
