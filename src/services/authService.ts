@@ -173,25 +173,13 @@ export const authService = {
     const result: AuthResult = {
       token: data.session?.access_token ?? '',
       userId: data.user.id,
-      profile: (profileRow as unknown as Profile | null) ?? fallbackProfile,
+      profile: fallbackProfile,
       isNewUser: true,
     };
     if (data.session) {
       useAuthStore.getState().setAuth({ ...result, authMode: 'supabase' });
     }
     return result;
-  },
-
-  async signInWithGoogle(): Promise<void> {
-    const schemaReady = await ensureSupabaseSchemaStatus();
-    if (!schemaReady || !supabase) {
-      throw new Error('Supabase is not reachable. Please try again shortly.');
-    }
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin },
-    });
-    if (error) throw new Error(error.message);
   },
 
   async resetPassword(email: string): Promise<void> {
