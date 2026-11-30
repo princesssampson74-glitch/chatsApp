@@ -23,8 +23,6 @@ import { JoinGroup } from './pages/JoinGroup';
 import { NewChat } from './pages/NewChat';
 import { NotificationSettings } from './pages/NotificationSettings';
 import { Onboarding } from './pages/Onboarding';
-import { OtpVerification } from './pages/OtpVerification';
-import { PhoneLogin } from './pages/PhoneLogin';
 import { PrivacySettings } from './pages/PrivacySettings';
 import { ProfileSetup } from './pages/ProfileSetup';
 import { Register } from './pages/Register';
@@ -69,8 +67,8 @@ const AppRoutes: React.FC = () => {
       <Routes>
         <Route path="/" element={<SplashScreen />} />
         <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/login/phone" element={<PhoneLogin />} />
-        <Route path="/login/otp" element={<OtpVerification />} />
+        <Route path="/login/phone" element={<Navigate to="/login/email" replace />} />
+        <Route path="/login/otp" element={<Navigate to="/login/email" replace />} />
         <Route path="/login/email" element={<EmailLogin />} />
         <Route path="/register" element={<Register />} />
         <Route path="/join/:token" element={<JoinGroup />} />
