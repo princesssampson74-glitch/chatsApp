@@ -94,113 +94,119 @@ export const authService = {
 
   async loginWithEmail(email: string, password: string): Promise<AuthResult> {
     const schemaReady = await ensureSupabaseSchemaStatus();
-    if (schemaReady && supabase) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error || !data.user || !data.session) {
-        throw new Error(error?.message || 'Incorrect email or password');
-      }
-      const { data: profileRow } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', data.user.id)
-        .maybeSingle();
-
-      const fallbackProfile: Profile = {
-        id: data.user.id,
-        phone: null,
-        email,
-        full_name: email.split('@')[0],
-        avatar_url: null,
-        about: 'Hey there! I am using Verdant Messenger',
-        language: 'en',
-        theme: 'light',
-        last_seen_visibility: 'everyone',
-        avatar_visibility: 'everyone',
-        about_visibility: 'everyone',
-        read_receipts_enabled: true,
-        is_online: true,
-        last_seen_at: new Date().toISOString(),
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-
-      const result: AuthResult = {
-        token: data.session.access_token,
-        userId: data.user.id,
-        profile: (profileRow as unknown as Profile | null) ?? fallbackProfile,
-        isNewUser: !profileRow,
-      };
-      useAuthStore.getState().setAuth({ ...result, authMode: 'supabase' });
-      return result;
+    if (!schemaReady || !supabase) {
+      throw new Error('Supabase is not reachable. Please try again shortly.');
     }
-
-    const result = await apiFetch<AuthResult>('/api/auth/email/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
-    useAuthStore.getState().setAuth({ ...result, authMode: 'local' });
+    const cleanEmail = email.trim().toLowerCase();
+    const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+    if (error || !data.user || !data.session) {
+      throw new Error(error?.message || 'Incorrect email or password');
+    }
+    const { data: profileRow, error: profileError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', data.user.id)
+      .maybeSingle();
+    if (profileError) throw new Error(profileError.message);
+    const fallbackProfile: Profile = {
+      id: data.user.id,
+      phone: null,
+      email: cleanEmail,
+      full_name: String(data.user.user_metadata?.full_name || cleanEmail.split('@')[0]),
+      avatar_url: null,
+      about: 'Hey there! I am using CHATS APP',
+      language: 'en',
+      theme: 'light',
+      last_seen_visibility: 'everyone',
+      avatar_visibility: 'everyone',
+      about_visibility: 'everyone',
+      read_receipts_enabled: true,
+      is_online: true,
+      last_seen_at: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    const result: AuthResult = {
+      token: data.session.access_token,
+      userId: data.user.id,
+      profile: (profileRow as unknown as Profile | null) ?? fallbackProfile,
+      isNewUser: !profileRow,
+    };
+    useAuthStore.getState().setAuth({ ...result, authMode: 'supabase' });
     return result;
   },
 
   async registerWithEmail(fullName: string, email: string, password: string): Promise<AuthResult> {
     const schemaReady = await ensureSupabaseSchemaStatus();
-    if (schemaReady && supabase) {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name: fullName } },
-      });
-      if (error || !data.user) {
-        throw new Error(error?.message || 'Registration failed');
-      }
-      const profilePayload = {
-        id: data.user.id,
-        email,
-        full_name: fullName,
-      };
-      const { data: profileRow } = await supabase
-        .from('profiles')
-        .upsert(profilePayload as never)
-        .select()
-        .single();
-
-      const result: AuthResult = {
-        token: data.session?.access_token ?? '',
-        userId: data.user.id,
-        profile: profileRow as unknown as Profile,
-        isNewUser: true,
-      };
-      if (data.session) {
-        useAuthStore.getState().setAuth({ ...result, authMode: 'supabase' });
-      }
-      return result;
+    if (!schemaReady || !supabase) {
+      throw new Error('Supabase is not reachable. Please try again shortly.');
     }
-
-    const result = await apiFetch<AuthResult>('/api/auth/email/register', {
-      method: 'POST',
-      body: JSON.stringify({ full_name: fullName, email, password }),
+    const cleanEmail = email.trim().toLowerCase();
+    const { data, error } = await supabase.auth.signUp({
+      email: cleanEmail,
+      password,
+      options: { data: { full_name: fullName.trim() } },
     });
-    useAuthStore.getState().setAuth({ ...result, authMode: 'local' });
+    if (error || !data.user) throw new Error(error?.message || 'Registration failed');
+
+    const fallbackProfile: Profile = {
+      id: data.user.id,
+      phone: null,
+      email: cleanEmail,
+      full_name: fullName.trim(),
+      avatar_url: null,
+      about: 'Hey there! I am using CHATS APP',
+      language: 'en',
+      theme: 'light',
+      last_seen_visibility: 'everyone',
+      avatar_visibility: 'everyone',
+      about_visibility: 'everyone',
+      read_receipts_enabled: true,
+      is_online: true,
+      last_seen_at: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    const { data: profileRow, error: profileError } = await supabase
+      .from('profiles')
+      .upsert({ id: data.user.id, email: cleanEmail, full_name: fullName.trim() } as never)
+      .select()
+      .maybeSingle();
+    if (profileError) throw new Error(profileError.message);
+
+    const result: AuthResult = {
+      token: data.session?.access_token ?? '',
+      userId: data.user.id,
+      profile: (profileRow as unknown as Profile | null) ?? fallbackProfile,
+      isNewUser: true,
+    };
+    if (data.session) {
+      useAuthStore.getState().setAuth({ ...result, authMode: 'supabase' });
+    }
     return result;
+  },
+
+  async signInWithGoogle(): Promise<void> {
+    const schemaReady = await ensureSupabaseSchemaStatus();
+    if (!schemaReady || !supabase) {
+      throw new Error('Supabase is not reachable. Please try again shortly.');
+    }
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) throw new Error(error.message);
   },
 
   async resetPassword(email: string): Promise<void> {
     const schemaReady = await ensureSupabaseSchemaStatus();
-    if (schemaReady && supabase) {
-      const { error } = await supabase.auth.resetPasswordForEmail(email);
-      if (error) throw new Error(error.message);
-      return;
+    if (!schemaReady || !supabase) {
+      throw new Error('Supabase is not reachable. Please try again shortly.');
     }
-    await apiFetch<{ ok: boolean }>('/api/auth/email/reset', {
-      method: 'POST',
-      body: JSON.stringify({ email }),
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: window.location.origin,
     });
-  },
-
-  async signInDemo(): Promise<AuthResult> {
-    const result = await apiFetch<AuthResult>('/api/auth/demo', { method: 'POST' });
-    useAuthStore.getState().setAuth({ ...result, authMode: 'local' });
-    return result;
+    if (error) throw new Error(error.message);
   },
 
   async fetchMe(): Promise<Profile | null> {
