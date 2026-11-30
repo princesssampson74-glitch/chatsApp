@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from '../i18n/useTranslation';
-import { authService } from '../services/authService';
 import { useAuthStore } from '../store/authStore';
 
 export const SplashScreen: React.FC = () => {
