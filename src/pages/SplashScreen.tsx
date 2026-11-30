@@ -14,14 +14,7 @@ export const SplashScreen: React.FC = () => {
   useEffect(() => {
     const autostart = searchParams.get('autostart') === '1';
     if (autostart) {
-      if (userId) {
-        navigate('/chats', { replace: true });
-      } else {
-        void authService
-          .signInDemo()
-          .then(() => navigate('/chats', { replace: true }))
-          .catch(() => navigate('/onboarding', { replace: true }));
-      }
+      navigate(userId ? '/chats' : '/onboarding', { replace: true });
       return;
     }
 
