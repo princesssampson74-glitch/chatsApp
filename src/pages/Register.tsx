@@ -61,17 +61,6 @@ export const Register: React.FC = () => {
     }
   };
 
-  const handleGoogleSignup = async () => {
-    setError('');
-    setLoading(true);
-    try {
-      await authService.signInWithGoogle();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google sign-in failed');
-      setLoading(false);
-    }
-  };
-
   return (
     <main className="flex min-h-dvh items-center justify-center bg-[#FFF8F1] px-4 py-8 md:bg-[#F0F2F5] dark:bg-[#0B141A]">
       <section className="w-full max-w-[420px] rounded-2xl bg-white p-6 shadow-sm md:border md:border-black/5 md:p-8 dark:border-white/10 dark:bg-[#111B21]">
@@ -169,13 +158,6 @@ export const Register: React.FC = () => {
             {t.auth.signUpBtn}
           </Button>
         </form>
-
-        <div className="mt-4">
-          <button type="button" onClick={() => void handleGoogleSignup()} disabled={loading} className="flex min-h-11 w-full items-center justify-center gap-3 rounded-lg border border-[#6C7B6B]/35 bg-white px-4 text-sm font-semibold text-[#1E1B17] hover:bg-black/5 disabled:opacity-60 dark:border-white/15 dark:bg-[#202C33] dark:text-[#F7F0E7]">
-            <span aria-hidden="true" className="text-base font-bold">G</span>
-            Sign up with Google
-          </button>
-        </div>
 
         <p className="mt-6 text-center text-sm text-[#3C4A3D] dark:text-[#8696A0]">
           {t.auth.haveAccount}{' '}
