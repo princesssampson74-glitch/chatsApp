@@ -4,12 +4,14 @@ import type { Database } from '../types/supabase';
 
 function normalizeSupabaseUrl(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
-  const trimmed = raw.trim();
-  if (!trimmed) return undefined;
+  let value = raw.trim();
+  if (!value) return undefined;
   try {
-    return new URL(trimmed).origin;
+    return new URL(value).origin;
   } catch {
-    return trimmed.replace(/\\/rest\\/v1\\/?$/i, '').replace(/\\/+$/, '');
+    value = value.split('/rest/v1')[0];
+    while (value.endsWith('/')) value = value.slice(0, -1);
+    return value;
   }
 }
 
