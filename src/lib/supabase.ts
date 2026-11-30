@@ -9,7 +9,7 @@ function normalizeSupabaseUrl(raw: string | undefined): string | undefined {
   try {
     return new URL(trimmed).origin;
   } catch {
-    return trimmed.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+    return trimmed.replace(/\\/rest\\/v1\\/?$/i, '').replace(/\\/+$/, '');
   }
 }
 
@@ -26,17 +26,18 @@ let supabaseSchemaReady = false;
 let schemaStatusPromise: Promise<boolean> | null = null;
 
 export async function ensureSupabaseSchemaStatus(): Promise<boolean> {
-  if (!isSupabaseConfigured || !supabase) {
+  if (!isSupabaseConfigured || !supabaseUrl || !supabaseAnonKey || !supabase) {
     supabaseSchemaReady = false;
     return false;
   }
   if (!schemaStatusPromise) {
-    schemaStatusPromise = fetch('/api/supabase-status')
-      .then(async (res) => {
-        if (!res.ok) return false;
-        const data = (await res.json()) as { schemaReady?: boolean };
-        return Boolean(data.schemaReady);
-      })
+    schemaStatusPromise = fetch(`${supabaseUrl}/rest/v1/profiles?select=id&limit=0`, {
+      headers: {
+        apikey: supabaseAnonKey,
+        Authorization: `Bearer ${supabaseAnonKey}`,
+      },
+    })
+      .then((res) => res.ok)
       .catch(() => false)
       .then((ready) => {
         supabaseSchemaReady = ready;
@@ -47,10 +48,6 @@ export async function ensureSupabaseSchemaStatus(): Promise<boolean> {
 }
 
 export function isSupabaseActive(): boolean {
-  return (
-    isSupabaseConfigured &&
-    Boolean(supabase) &&
-    supabaseSchemaReady &&
-    useAuthStore.getState().authMode !== 'local'
-  );
+  return isSupabaseConfigured && Boolean(supabase) && supabaseSchemaReady &&
+    useAuthStore.getState().authMode !== 'local';
 }
