@@ -35,7 +35,7 @@ export const Onboarding: React.FC = () => {
         </p>
 
         <div className="mt-5 space-y-3">
-          <Button fullWidth onClick={() => navigate('/login/phone')}>
+          <Button fullWidth onClick={() => navigate('/login/email')}>
             {t.onboarding.agreeAndContinue}
           </Button>
 
